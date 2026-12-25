@@ -909,6 +909,11 @@ impl ServoView {
         // implemented in Servo but default-off. All single-line flips.
         // - layout_container_queries: @container CSS, modern responsive design
         prefs.layout_container_queries_enabled = true;
+        // - layout_grid: CSS Grid (display: grid). Implemented in Servo via
+        //   taffy but default-off; most modern page layouts depend on it.
+        prefs.layout_grid_enabled = true;
+        // - layout_css_attr: typed attr() in any property (attr(data-x type(<length>)))
+        prefs.layout_css_attr_enabled = true;
         // - layout_columns: CSS multi-column layout (column-count, column-width)
         prefs.layout_columns_enabled = true;
         // - layout_writing_mode: vertical-rl, RTL, sideways text — non-Latin

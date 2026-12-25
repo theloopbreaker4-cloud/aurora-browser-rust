@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><title>css gap test</title><body><pre id=o>running…</pre><script>
+(async () => {
+  const name = new URLSearchParams(location.search).get('name') || 'x';
+  const log = [];
+  try {
+    const tests = await (await fetch('data.json')).json();
+    const styleEl = document.head.appendChild(document.createElement('style'));
+    const run = t => {
+      try {
+        if (t.kind === 'property' || t.kind === 'value') return t.props.some(p => CSS.supports(p, t.value));
+        if (t.kind === 'selector') return CSS.supports('selector(' + t.value + ')');
+        if (t.kind === 'global') { let o = window; for (const k of t.value.split('.')) { if (o == null || !(k in o)) return false; o = o[k]; } return true; }
+        if (t.kind === 'atrule') { styleEl.textContent = t.value; const r = styleEl.sheet.cssRules; return r.length > 0 && r[0].cssText.trim().startsWith(t.name); }
+      } catch (e) { return false; }
+      return false;
+    };
+    const res = tests.map(t => run(t) ? 1 : 0);
+    await fetch('report?name=' + name, { method: 'POST', body: JSON.stringify({ ua: navigator.userAgent, res }) });
+    document.getElementById('o').textContent = 'done ' + res.reduce((a, b) => a + b, 0) + '/' + res.length;
+  } catch (e) {
+    await fetch('report?name=' + name + '-error', { method: 'POST', body: String(e && e.stack || e) });
+  }
+})();
+</script>
