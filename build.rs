@@ -23,26 +23,19 @@ fn copy_egl_dlls() {
         .map(|p| p.to_path_buf())
         .unwrap_or_default();
 
-    // Servo's own target/debug where ANGLE DLLs land after servo builds
-    let servo_target = Path::new("../ServoRust/servo/target/debug");
+    // ANGLE runtime DLLs are vendored in assets/angle (see README there) so a
+    // fresh clone runs the Servo engine without any manual copying.
+    let src_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("assets").join("angle");
+    println!("cargo:rerun-if-changed=assets/angle");
 
     for dll in &["libEGL.dll", "libGLESv2.dll"] {
-        let src = servo_target.join(dll);
+        let src = src_dir.join(dll);
         let dst = target_dir.join(dll);
-        if src.exists() && !dst.exists() {
-            let _ = std::fs::copy(&src, &dst);
-            println!("cargo:warning=Copied {} to {}", dll, target_dir.display());
-        }
-    }
-    // Also try release dir if needed
-    let src_rel = Path::new("../ServoRust/servo/target/release");
-    if target_dir.ends_with("release") {
-        for dll in &["libEGL.dll", "libGLESv2.dll"] {
-            let src = src_rel.join(dll);
-            let dst = target_dir.join(dll);
-            if src.exists() && !dst.exists() {
-                let _ = std::fs::copy(&src, &dst);
-                println!("cargo:warning=Copied {} to {}", dll, target_dir.display());
+        if !src.exists() {
+            println!("cargo:warning=missing {} - Servo engine will not start", src.display());
+        } else if !dst.exists() {
+            if let Err(e) = std::fs::copy(&src, &dst) {
+                println!("cargo:warning=failed to copy {}: {e}", dll);
             }
         }
     }

@@ -1,7 +1,21 @@
-# Aurora Browser — build configuration
+# Aurora Browser - build configuration (committed, portable: relative paths only).
+# Machine-local overrides (e.g. target-dir) belong in %CARGO_HOME%\config.toml
+# or the CARGO_TARGET_DIR env var, not here.
 
 [env]
-# Prebuilt SpiderMonkey archive — avoids rebuilding mozjs from source (~30min).
-# This archive was produced by the servo/mozjs build in the ServoRust workspace.
-# Update this path if you move the ServoRust repo or rebuild servo from scratch.
-MOZJS_ARCHIVE = { value = "D:\\Works\\ServoRust\\servo\\target\\debug\\build\\mozjs_sys-9d0d160957c3530b\\out\\libmozjs-x86_64-pc-windows-msvc.tar.gz", force = false }
+# Prebuilt SpiderMonkey. Servo is pulled with default-features = false (no js_jit),
+# which makes mozjs_sys build from source and require MozillaBuild. Pointing
+# MOZJS_ARCHIVE at the release URL base makes it download the prebuilt archive:
+#   {base}/download/mozjs-sys-v{version}/libmozjs-<target>.tar.gz
+MOZJS_ARCHIVE = { value = "https://github.com/servo/mozjs/releases", force = false }
+
+# Patched Stylo (:has(), backdrop-filter) from the vendor/stylo submodule.
+[patch."https://github.com/servo/stylo"]
+selectors            = { path = "vendor/stylo/selectors" }
+servo_arc            = { path = "vendor/stylo/servo_arc" }
+stylo                = { path = "vendor/stylo/style" }
+stylo_atoms          = { path = "vendor/stylo/stylo_atoms" }
+stylo_dom            = { path = "vendor/stylo/stylo_dom" }
+stylo_malloc_size_of = { path = "vendor/stylo/malloc_size_of" }
+stylo_static_prefs   = { path = "vendor/stylo/stylo_static_prefs" }
+stylo_traits         = { path = "vendor/stylo/style_traits" }

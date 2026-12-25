@@ -52,5 +52,5 @@ winres = "0.1"
 [patch.crates-io]
 wry = { path = "wry-patched" }
 
-# Stylo and ServoRust path patches live in .cargo/config.toml (machine-local,
-# gitignored). Copy .cargo/config.toml.example and adjust paths for your machine.
+# Stylo path patches and MOZJS_ARCHIVE live in .cargo/config.toml (committed,
+# relative paths only - works on any machine after `git clone --recursive`).

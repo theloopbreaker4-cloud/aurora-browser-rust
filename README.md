@@ -34,48 +34,45 @@
 
 ## Requirements
 
-- Windows 10/11
-- [WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) (for default engine)
-- Rust 1.92+
+- Windows 10/11 x64
+- [WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) (preinstalled on Windows 11)
+- [Rust](https://rustup.rs/) via rustup — the exact toolchain is pinned in `rust-toolchain.toml` and installs itself
+- Visual Studio Build Tools with the **Desktop development with C++** workload
+- For the Servo engine only: [LLVM](https://github.com/llvm/llvm-project/releases) (clang / libclang) and Python 3 on `PATH`
+
+```powershell
+winget install Rustlang.Rustup Microsoft.VisualStudio.2022.BuildTools LLVM.LLVM Python.Python.3.12
+```
 
 ## Build
 
-### WebView2 engine (default)
-
 ```bash
-git clone https://github.com/theloopbreaker4-cloud/AuroraBrowserRust
-cd AuroraBrowserRust
-cargo build --release
-./target/release/aurora.exe
-```
-
-### Servo engine (optional)
-
-Servo and the patched Stylo CSS engine are included as git submodules.
-
-```bash
-# Clone with submodules
 git clone --recursive https://github.com/theloopbreaker4-cloud/AuroraBrowserRust
 cd AuroraBrowserRust
 
-# Copy the build config (contains stylo patch paths — no manual edits needed)
-cp .cargo/config.toml.example .cargo/config.toml
+# WebView2 engine only (fast)
+cargo build --release
+./target/release/aurora.exe
 
-# Build with Servo engine (~30 min on first build — compiles SpiderMonkey)
+# With the Servo engine (~15-20 min first time)
 cargo build --release --features servo-engine
-
 ./target/release/aurora.exe --engine=servo
 ```
 
-If you already cloned without `--recursive`:
+`--recursive` is required even for a WebView2-only build: Cargo must be able to
+read the optional Servo dependency in `vendor/servo`. The submodules are shallow
+(latest commit only). If you cloned without it, or just want everything checked:
 
-```bash
-git submodule update --init --recursive
+```powershell
+./setup.ps1        # verifies tools, fetches submodules
 ```
 
-> **Note:** Subsequent Servo builds are fast. Only the first build compiles SpiderMonkey (~30 min).
-> To cache it, find the generated `.tar.gz` in `vendor/servo/target/` and set `MOZJS_ARCHIVE`
-> in `.cargo/config.toml` (see the comment in that file).
+Nothing else needs configuring:
+
+- `.cargo/config.toml` is committed and uses only relative paths
+- `Cargo.lock` is committed, so every machine builds the same dependency versions
+- SpiderMonkey is downloaded prebuilt (no MozillaBuild needed)
+- the ANGLE DLLs Servo needs at runtime are in `assets/angle` and are copied next to the exe by `build.rs`
 
 ## Keyboard Shortcuts
 
